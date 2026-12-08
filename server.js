@@ -1,6 +1,6 @@
 import http from 'node:http';
-import {readFileSync,existsSync} from 'node:fs';
-import {resolve,extname} from 'node:path';
+import {readFileSync,existsSync,mkdirSync} from 'node:fs';
+import {resolve,extname,dirname} from 'node:path';
 import {Store} from './store.js';
 import {fileURLToPath} from 'node:url';
 export function handler(store){
@@ -24,6 +24,8 @@ export function handler(store){
  };
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const store=new Store('vice-duty.sqlite');
+ const databasePath=resolve(process.env.DB_PATH||'vice-duty.sqlite');
+ mkdirSync(dirname(databasePath),{recursive:true});
+ const store=new Store(databasePath);
  http.createServer(handler(store)).listen(Number(process.env.PORT||3000),process.env.HOST||'0.0.0.0');
 }
